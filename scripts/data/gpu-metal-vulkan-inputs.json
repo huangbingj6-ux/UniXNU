@@ -1,0 +1,54 @@
+{
+  "nvidia": {
+    "repository": "https://github.com/nullmoth/nvidia-macos-driver",
+    "commit": "637282334617d27bccf8aa2448497c0f19465dc8",
+    "clone": "depth 1, blob filter, checked out source",
+    "files": {
+      "README.md": "4807e510582c3682911c7ca87970fbf27e78403bc8db7624aeeba4d40fd8c43f",
+      "docs/HOW-IT-WORKS.md": "f44127a1bb3cfa8de3e5a16e635d74c1a1c4833bf1161e434b2cd4fc58055a84",
+      "nvk/nvk-macos.patch": "682ce895af8dc1aa258ed219612ef72206d69fd0eb3a8c81da4a615be53c44d3"
+    }
+  },
+  "translator": {
+    "repository": "https://github.com/UniXNU/metal2vulkan",
+    "commit": "87a869f7fc4b73265d4812c40d8cccb6a83c7b17",
+    "branch": "development",
+    "clone": "depth 1, blob filter, checked out source",
+    "files": {
+      "README.md": "3a55bba6073a8e4f04aae8f9d5af3c0b6d52ca424c44614c63bd969fc411ca37",
+      "Cargo.toml": "090d2566d14917532391d8b3c614825d4a38b4b8f86ec7bd0877072faadfccbd",
+      "crates/metal2vulkan-runtime/Cargo.toml": "1c7c553501e6db8a1ce26c965b33423a1719aedd377a10b108b5a6f1d852bd6e",
+      "crates/metal2vulkan-runtime/src/lib.rs": "7564a30f402dad0ea3592459d653e41ab929d5c5f33348b0e1d2a89a1d99ef62",
+      "crates/metal2vulkan-runtime/src/device.rs": "9c798e192934999942023cdf4bd3cd8eaead9418fb7b0069ec74de98691c1af2",
+      "crates/metal2vulkan-runtime/src/counters.rs": "ba8b7f556989bfe017f77649edb8dc9b19d5db727cd646f9f522f6ab578fd513"
+    }
+  },
+  "mesa": {
+    "repository": "https://gitlab.freedesktop.org/mesa/mesa",
+    "commit": "c823a83e8f373a5c36c2b9ed1d7dc98a4f3360ee",
+    "clone": "depth 1, blob filter, checked out source",
+    "files": {
+      "src/freedreno/vulkan/tu_knl.h": "0e335c276b47e9e4a986aa7498639b7ccd8cf0336e6b3ef8f9255714f69b27fa",
+      "src/freedreno/vulkan/tu_knl.cc": "afeae5ae0754a57ce03e7b04dbdbe9f821b8b336fd110f6053867d7a21cc0413",
+      "src/freedreno/vulkan/tu_knl_drm_msm.cc": "885497a1273631232e214ff7932b39175521a7cabec46c743802eb4082655070",
+      "src/freedreno/vulkan/meson.build": "ced86594f7710606aa568e75cc948ec3b7f40623c90be058cb1dfc53becb35f4"
+    }
+  },
+  "turnip_packaging": {
+    "repository": "https://github.com/The412Banner/Banners-Turnip",
+    "commit": "cb840f547d4866d9a1a2cb04258da0e16a19e84d",
+    "clone": "depth 1, blob filter, checked out source",
+    "files": {
+      "README.md": "1a2a1d9e4810645ba7f1f62670d1d6ccd36067a12f3fc22e221fc114c8561eb3",
+      "patches/8g2_oneui.py": "e76968f95a27a303f9d6eb000d579345845d36e2ad7c1483100da6bd7a78371e"
+    }
+  },
+  "board_linux": {
+    "repository": "https://github.com/ianchb/sm8550-mainline",
+    "commit": "42f3b40c702abbc37c3a04c95af008cd283aeaf3",
+    "source_manifest": "docs/adreno-inputs.json",
+    "scope": "Existing hash-pinned GPU/IOMMU inputs; no full Linux build"
+  },
+  "target_air_inventory_sha256": "fdf5948f740aefbb78b8dae299315027c4164efadcf54f91bed283ec596b0e97",
+  "hardware_observations_added": false
+}
