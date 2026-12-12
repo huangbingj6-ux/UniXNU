@@ -196,9 +196,13 @@ def build_archives(ctx, env):
 def preflight(ctx):
     """Reject missing archive inputs before runtime or kernel compilation."""
     missing = []
-    commands = [entry['build'] if kind == 'component' else shlex.split(entry)
+    def component_parts(spec):
+        module = ctx.modules[(spec['kind'], spec['id'])]
+        replacements = {'tree': str(ctx.tree), 'component': str(module.path), 'out': str(ctx.work)}
+        return [part.format(**replacements) for part in spec['build']]
+    commands = [component_parts(entry) if kind == 'component' else shlex.split(entry)
                 for kind, entry in archive_plan(ctx)]
-    commands += [spec['build'] for spec in ctx.component_specs if spec.get('build') and
+    commands += [component_parts(spec) for spec in ctx.component_specs if spec.get('build') and
                  spec.get('build_stage', 'kernel') != 'kernel']
     runtime = ctx.board.get('payload', {}).get('runtime', {})
     commands += [shlex.split(runtime[name]) for name in
