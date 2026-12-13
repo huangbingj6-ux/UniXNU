@@ -24,12 +24,23 @@ def kernel_names(root, global_only=True):
     if checkpoint.is_file():
         return defined_names([checkpoint], global_only)
     filelist = root / OBJ / 'link.filelist'
-    if not filelist.is_file():
-        raise SystemExit('No XNU symbol names: run a kernel pass first (it writes link.filelist)')
-    # A pass whose compile failed leaves its filelist naming objects it did not produce; the next pass rebuilds them and its
-    # link sees them, so only the objects that exist are read here.
-    objects = [line.strip() for line in filelist.read_text().splitlines() if line.strip()]
-    names = defined_names([path for path in objects if Path(path).is_file()], global_only)
+    if filelist.is_file():
+        # A pass whose compile failed leaves its filelist naming objects it did not produce; the next pass rebuilds them and its
+        # link sees them, so only the objects that exist are read here.
+        objects = [line.strip() for line in filelist.read_text().splitlines() if line.strip()]
+        candidates = [path for path in objects if Path(path).is_file()]
+    else:
+        # A first-tree bootstrap pass compiles every object but can stop at its link (which is expected and tolerated by
+        # kernel.py) before the top-level link.filelist is written.  The per-component LDFILELIST files and the .o files
+        # are already present, so derive the same name set directly from the compiled objects.  Only the defined global
+        # names matter here (they are what a namespaced archive must not collide with), so this is equivalent.
+        objroot = root / OBJ
+        if not objroot.is_dir():
+            raise SystemExit('No XNU symbol names: run a kernel pass first (it writes link.filelist)')
+        candidates = sorted(path for path in objroot.rglob('*.o') if path.is_file())
+        if not candidates:
+            raise SystemExit('No XNU symbol names: run a kernel pass first (it writes link.filelist)')
+    names = defined_names(candidates, global_only)
     # The link also exports aliases (all-alias.exp: "_real _alias") that no object defines under that name.
     aliases = root / OBJ / 'all-alias.exp'
     if aliases.is_file():
