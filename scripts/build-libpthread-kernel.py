@@ -47,6 +47,15 @@ def compile_one(source, destination, namespace=None):
             elif value == '-o':
                 command.extend(['-o', str(destination)])
                 index += 1
+            elif value.startswith('--target=') and 'apple-ios' in value:
+                # The XNU compile record (prng_random.o.json) was produced with
+                # the base arm64e iOS 17 target. Under an ipados-27 profile the
+                # object must deploy for the profile's version or check_object()
+                # below rejects it (17.0 => (2,1114112) vs 27.0 => (2,1769472)).
+                # TRIPLE is derived from the same profile env, so replacing the
+                # stale target keeps bootstrap consistent with the other pthread
+                # objects (which already compile with -target TRIPLE).
+                command.append('--target=' + TRIPLE)
             else:
                 command.append(value)
             index += 1
