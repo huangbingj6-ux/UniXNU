@@ -45,4 +45,24 @@ def kernel_names(root, global_only=True):
     aliases = root / OBJ / 'all-alias.exp'
     if aliases.is_file():
         names |= {word for line in aliases.read_text().splitlines() for word in line.split() if word.startswith('_')}
+    # The kernel's public symbol set is not only what object files define: XNU's
+    # config/*.exports files list symbols the kernel exports to kexts and to the
+    # static kernel ABI, including symbols whose definitions live in libraries or
+    # are synthesized by the linker (e.g. __os_log_default / __os_log_internal in
+    # Libkern.exports, _kfree_type_impl and the mach_vm_* / vm_fault entries in
+    # Private.exports). A component may legally import any of these. Object-only
+    # scanning misses them and yields false "unavailable kernel import" failures,
+    # so fold the full export table in. Each line is a bare name or "real:alias";
+    # both sides are kernel-visible names.
+    config = root / '.cache/xnu-work/config'
+    if config.is_dir():
+        for export in config.glob('*.exports'):
+            for line in export.read_text(errors='replace').splitlines():
+                line = line.strip()
+                if not line or line.startswith('#'):
+                    continue
+                for word in line.split(':'):
+                    word = word.strip()
+                    if word.startswith('_'):
+                        names.add(word)
     return names
