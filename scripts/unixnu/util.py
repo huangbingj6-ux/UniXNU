@@ -60,8 +60,17 @@ def run(command, *, cwd=None, env=None, log_file=None, capture=False):
         with Path(log_file).open('w') as stream:
             result = subprocess.run(command, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT)
         if result.returncode:
-            tail = Path(log_file).read_text(errors='replace').splitlines()[-30:]
-            print('\n'.join(tail), file=sys.stderr)
+            lines = Path(log_file).read_text(errors='replace').splitlines()
+            # A parallel make can bury the real link error among thousands of warnings;
+            # surface every error/undefined/ld line plus a generous tail so CI shows the cause.
+            import re as _re
+            errors = [line for line in lines if _re.search(
+                r'error:|fatal:|Undefined symbols|undefined reference|ld: |not found for architecture'
+                r'|no such file|cannot find|symbol not found', line, _re.I)]
+            shown = (errors[:40] + ['... (errors truncated) ...'] if len(errors) > 40 else errors)
+            print('\n'.join(shown) if shown else '(no explicit error lines in log)', file=sys.stderr)
+            tail = lines[-80:]
+            print('--- log tail ---\n' + '\n'.join(tail), file=sys.stderr)
             raise Error(f'{command[0]} failed ({result.returncode}); full log: {log_file}')
         return ''
     result = subprocess.run(command, cwd=cwd, env=env)
