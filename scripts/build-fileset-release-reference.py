@@ -130,11 +130,15 @@ def main():
                XNU_AVAILABILITY_PL=str(sdk/'usr/local/libexec/availability.pl'))
     if os.uname().sysname == 'Linux':
         # Mirror build-xnu-4k-baseline.sh's Linux host setup; without these the RELEASE
-        # makefile cannot find a host C compiler or migcom.
-        clt = sdk / 'usr/local'
+        # makefile cannot find a host C compiler or migcom (SETUP/config externs.o - Error 127).
+        # CLT_PREFIX is exported by kernel.py to every build script and points at
+        # <toolchain>/CommandLineTools/usr, where setup-toolchain.py installs both wrappers.
+        # Do NOT derive this from the SDK's usr/local: xnu-host-cc lives in CLT, not the SDK.
+        clt_prefix = os.environ.get('CLT_PREFIX')
         env['PLATFORM'] = 'iPhoneOS'
-        env['HOST_CC'] = str(clt / 'bin/xnu-host-cc')
-        env['MIGCOM'] = str(clt / 'libexec/migcom')
+        if clt_prefix:
+            env['HOST_CC'] = str(Path(clt_prefix) / 'bin/xnu-host-cc')
+            env['MIGCOM'] = str(Path(clt_prefix) / 'libexec/migcom')
     flags = '-Wno-reserved-identifier -Wno-pre-c11-compat -Wno-missing-designated-field-initializers -Wno-suggest-override -Wno-unnecessary-virtual-specifier -Wno-suggest-destructor-override -Wno-ms-bitfield-padding -DXNU_NATIVE_PAN=1 -DXNU_SOURCE_CORECRYPTO14=1 -DXNU_BOOT_PROGRESS=0'
     # On a Linux host XNU's makefiles call macOS-only tools (sysctl -n hw.memsize,
     # sw_vers, sysctl hw.{physical,logical}cpu). They are absent here, leaving
