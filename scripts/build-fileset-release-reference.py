@@ -231,4 +231,15 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # This symbol-bearing RELEASE comparison kernel only narrows prelink gaps; the
+    # profile passes --fileset-reference with --allow-missing and
+    # fileset-unmapped-call.patch stubs any unmatched call. A full RELEASE link on a
+    # Linux host can fail for reasons unrelated to the DEVELOPMENT kernel we actually
+    # ship. Never block the build: on failure leave the reference absent so prelink
+    # falls back to its recorded-gap policy (see prelink-regression.json).
+    try:
+        main()
+    except SystemExit as exc:
+        print(f'RELEASE reference unavailable (non-fatal): {str(exc)[:2000]}', flush=True)
+    except Exception as exc:  # noqa: BLE001 - best-effort by design
+        print(f'RELEASE reference unavailable (non-fatal): {type(exc).__name__}: {exc}', flush=True)
