@@ -128,8 +128,35 @@ def main():
         (output/'source-sha256.json').write_text(json.dumps(manifest,indent=2)+'\n')
     env = dict(os.environ, KERNEL_SDKROOT=str(sdk),
                XNU_AVAILABILITY_PL=str(sdk/'usr/local/libexec/availability.pl'))
+    if os.uname().sysname == 'Linux':
+        # Mirror build-xnu-4k-baseline.sh's Linux host setup; without these the RELEASE
+        # makefile cannot find a host C compiler or migcom.
+        clt = sdk / 'usr/local'
+        env['PLATFORM'] = 'iPhoneOS'
+        env['HOST_CC'] = str(clt / 'bin/xnu-host-cc')
+        env['MIGCOM'] = str(clt / 'libexec/migcom')
     flags = '-Wno-reserved-identifier -Wno-pre-c11-compat -Wno-missing-designated-field-initializers -Wno-suggest-override -Wno-unnecessary-virtual-specifier -Wno-suggest-destructor-override -Wno-ms-bitfield-padding -DXNU_NATIVE_PAN=1 -DXNU_SOURCE_CORECRYPTO14=1 -DXNU_BOOT_PROGRESS=0'
+    # On a Linux host XNU's makefiles call macOS-only tools (sysctl -n hw.memsize,
+    # sw_vers, sysctl hw.{physical,logical}cpu). They are absent here, leaving
+    # MEMORY_SIZE/CPU counts empty and aborting MakeInc.cmd's wordlist arithmetic before
+    # any compilation (run 50233695888: "non-numeric second argument to 'wordlist'").
+    # build-xnu-4k-baseline.sh supplies the same overrides for the DEVELOPMENT kernel;
+    # pass them here too so the RELEASE comparison kernel can build on Linux.
+    linux_host_args = []
+    if os.uname().sysname == 'Linux':
+        clt = sdk / 'usr/local'
+        phys_pages = int(subprocess.check_output(['getconf', '_PHYS_PAGES'], text=True).strip())
+        page_size = int(subprocess.check_output(['getconf', 'PAGE_SIZE'], text=True).strip())
+        ncpu = os.cpu_count() or 1
+        linux_host_args = [
+            f'MEMORY_SIZE={phys_pages * page_size}',
+            f'SYSCTL_HW_PHYSICALCPU={ncpu}',
+            f'SYSCTL_HW_LOGICALCPU={ncpu}',
+            'TIGHTBEAMC=tightbeamc-not-supported', 'BUILD_DSYM=0',
+            f'LD_KERNEL_LIBS={clt}/lib/kernel/libcc_kext.a',
+        ]
     args = ['make','-C',str(source),'build','SDKROOT=iphoneos',
+        *linux_host_args,
         'ARCH_CONFIGS=ARM64','MACHINE_CONFIGS=BCM2837','KERNEL_CONFIGS=RELEASE',
         'ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64e','LARGE_MEMORY_DEFINE=-UARM_LARGE_MEMORY',
         'ARM64_LINK_ADDR=0xfffffff007004000','ARM64_PLKSEG_ADDR=0xfffffff004004000',
