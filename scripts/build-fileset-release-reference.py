@@ -60,7 +60,11 @@ def require_link_phase(directory, lto, returncode, build_log, log_path):
     filelist = directory / ('nonltolink.filelist' if lto else 'link.filelist')
     if errors or not filelist.is_file():
         detail = '\n'.join(errors[:5]) or f'Link input list was not generated: {filelist}'
-        raise SystemExit(f'RELEASE reference compilation failed ({returncode}); log {log_path}\n{detail}')
+        # A fast failure (bad make invocation, missing prerequisite, toolchain issue) often
+        # has no ":line:col: error:" line at all; include the log tail so the real cause is
+        # visible in the CI job output instead of only in an unuploaded per-build log.
+        tail = '\n'.join(build_log.splitlines()[-60:])
+        raise SystemExit(f'RELEASE reference compilation failed ({returncode}); log {log_path}\n{detail}\n--- build log tail ---\n{tail}')
 
 
 def target_define(target):
