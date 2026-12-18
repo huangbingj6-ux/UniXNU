@@ -401,7 +401,12 @@ kind = "kit"
 function = "ARM SMMU translation with 4 KiB pages"
 scope = "controller"
 repository = "https://github.com/UniXNU/ArmSmmu4K.git"
-revision = "83969cd874503e65997ff7639f7dcf3d0a92cd17"
+# Pin to the revision the GPU drivers' sources were written against (see the
+# device's baseline/PIN-SMMU). Later commits changed ArmSmmu4KLiveArena from
+# {mapping, capacity_pages} to a {pages} callback, breaking the drivers'
+# aggregate initializers and field reads (run 50226890031: no member named
+# 'mapping'/'capacity_pages' in ArmSmmu4KLiveArena).
+revision = "e923329e74f18b11e63c155e470c970ebad3b6e2"
 path = "kits/ArmSmmu4K"
 hardware = ["ARM SMMU", "MMU-500"]
 os_abi = []
