@@ -216,7 +216,12 @@ def build(ctx, kernel=None):
         shutil.copyfile(policies, payloads / 'kernel.macho.vroot')
     if data:
         shutil.copyfile(data, payloads / 'scratch-data.img')
-    if ctx.schema_version == 2:
+    # A schema-2 board can still use a schema-1 style ADT tool: erhai declares
+    # [payload.adt] tool = scripts/make-erhai-adt.py and has no [device_tree].
+    # compile_hardware() would raise KeyError('source') on such a board, so only
+    # take the device-tree path when a source is actually configured.
+    use_device_tree = ctx.schema_version == 2 and ctx.board.get('device_tree', {}).get('source')
+    if use_device_tree:
         from .devicetree import compile_hardware, generate
         dtb = compile_hardware(ctx)
         (payloads / 'kernel.macho.adt').write_bytes(generate(
