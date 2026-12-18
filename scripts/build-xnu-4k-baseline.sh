@@ -657,12 +657,20 @@ if [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ] && [ "$BOOTSTRAP" = 0 ]; then
     KERNEL_ARCHIVE_DEPENDENCIES="$KERNEL_ARCHIVE_DEPENDENCIES $UFS_ARCHIVE"
   fi
   if [ "${XNU_NATIVE_ADRENO:-0}" = 1 ]; then
-    # NativeAdreno plus its kits (scripts/build-native-adreno-kits.py). No personality is installed: the
-    # board probe calls NativeAdrenoGmuContextBringup directly once it has powered the GPU CX domain.
-    ADRENO_ARCHIVE=$ROOT/build/adreno740/libAdreno740.a
-    test -f "$ADRENO_ARCHIVE"
-    KERNEL_EXTRA_ARCHIVES="$KERNEL_EXTRA_ARCHIVES -Wl,-force_load,$ADRENO_ARCHIVE"
-    KERNEL_ARCHIVE_DEPENDENCIES="$KERNEL_ARCHIVE_DEPENDENCIES $ADRENO_ARCHIVE"
+    # NativeAdreno plus its kits. Older boards (sheng) use Adreno740; erhai's A830 is a
+    # local component whose archive is also force-loaded via XNU_EXTRA_LD_ARCHIVES in its
+    # defconfig. Prefer whichever archive actually exists, so enabling this switch does not
+    # hard-fail on a board that loads the driver through EXTRA_LD_ARCHIVES already.
+    ADRENO_ARCHIVE=$ROOT/build/adreno830/libAdreno830.a
+    if [ ! -f "$ADRENO_ARCHIVE" ]; then
+      ADRENO_ARCHIVE=$ROOT/build/adreno740/libAdreno740.a
+    fi
+    if [ -f "$ADRENO_ARCHIVE" ]; then
+      KERNEL_EXTRA_ARCHIVES="$KERNEL_EXTRA_ARCHIVES -Wl,-force_load,$ADRENO_ARCHIVE"
+      KERNEL_ARCHIVE_DEPENDENCIES="$KERNEL_ARCHIVE_DEPENDENCIES $ADRENO_ARCHIVE"
+    else
+      echo "note: XNU_NATIVE_ADRENO=1 but neither libAdreno830.a nor libAdreno740.a exists; assuming it is loaded via XNU_EXTRA_LD_ARCHIVES"
+    fi
   fi
   if [ "$NATIVE_MOBILE_DISPLAY" = 1 ]; then
     MOBILE_DISPLAY_ARCHIVE=$ROOT/build/gop-framebuffer/libGopFramebuffer.late.a
