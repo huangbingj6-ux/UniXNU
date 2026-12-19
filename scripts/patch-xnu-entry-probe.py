@@ -423,16 +423,17 @@ _start:
     # (site, cave stage, symbols the cave is linked with)
     sites = [(ENTRY_VA, 1, {'target': START_FIRST_CPU}),
              (MMU_ENABLE_VA, 2, {'target': MMU_ENABLE_VA + 4})]
+    # CUMULATIVE: stage 3 (green bar at MMU-after) ALWAYS inserted; draws and continues.
+    sites.append((AFTER_MMU_VA, 3, {'target': AFTER_MMU_VA + 4}))
     if args.no_reset:
         description = 'no reset probe'
     elif args.reset_after:
         symbols = kernel_symbols(args.kernel)
         call_va, callee = find_call(data, symbols, args.function, args.reset_after, args.occurrence)
         sites.append((call_va, 4, {'callee': callee, 'target': call_va + 4}))
-        description = f'stage 4 reset {"before" if args.reset_before else "after"} call #{args.occurrence} to {args.reset_after} in {args.function} (at {call_va:#x})'
+        description = f'green bar after MMU + stage 4 reset {"before" if args.reset_before else "after"} call #{args.occurrence} to {args.reset_after} in {args.function} (at {call_va:#x})'
     else:
-        sites.append((AFTER_MMU_VA, 3, {'target': AFTER_MMU_VA + 4}))
-        description = f'stage 3 reset {args.reset_delay} s after the MMU is on'
+        description = f'green bar after MMU + stage 3 reset {args.reset_delay} s after the MMU is on'
 
     with tempfile.TemporaryDirectory() as tmp:
         for site, stage, symbols in sites:
