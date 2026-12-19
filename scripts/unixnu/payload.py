@@ -278,6 +278,12 @@ def build(ctx, kernel=None):
     if spec.get('tools'):
         config += ('[[entry]]\nid = "tools"\ntitle = "Tools"\ntype = "action"\naction = "tools"\n')
     (stage / 'EFI/UniXNU/unixnu.toml').write_text(config)
+    # Keep a plain-file copy of the two inputs the container assembler needs:
+    # the ADT and the loader config otherwise live only inside the FAT volume.
+    parts = out / 'parts'
+    parts.mkdir(exist_ok=True)
+    shutil.copyfile(stage / 'EFI/UniXNU/unixnu.toml', parts / 'unixnu.toml')
+    shutil.copyfile(payloads / 'kernel.macho.adt', parts / 'kernel.macho.adt')
     for path in [stage, *stage.rglob('*')]:
         os.utime(path, (EPOCH, EPOCH))
     size = int(spec.get('size_mib', 192))
