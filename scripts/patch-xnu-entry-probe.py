@@ -86,7 +86,7 @@ SOURCES = {
        + "  msr SCTLR_EL1, x0\n  b target\n",
     3: ".text\n.global _start\n_start:\n"
        + PAINT.format(args='x20', xoff=120, lo='0xFF00', hi='0xFF00')
-       + "  ldr x5, ={target}\n  br x5\n  .ltorg\n",
+       + "  b target\n",
     4: """.text
 .global _start
 _start:
