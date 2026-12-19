@@ -84,28 +84,9 @@ SOURCES = {
     1: ".text\n.global _start\n_start:\n" + PAINT.format(args='x0', xoff=84, lo='0x00FF', hi='0xFF00') + "  b target\n",
     2: ".text\n.global _start\n_start:\n" + PAINT.format(args='x20', xoff=48, lo='0x00FF', hi='0xFFFF')
        + "  msr SCTLR_EL1, x0\n  b target\n",
-    3: """.text
-.global _start
-_start:
-  mov x0, #0x300000
-  mrs x1, cntpct_el0
-  ldr x2, ={ticks}
-  add x2, x1, x2
-1:
-  isb
-  mrs x1, cntpct_el0
-  cmp x1, x2
-  b.lo 1b
-  movz w0, #0x0009
-  movk w0, #0x8400, lsl #16
-  mov x1, xzr
-  mov x2, xzr
-  mov x3, xzr
-  smc #0
-2:
-  wfe
-  b 2b
-""" + ".ltorg\n",
+    3: ".text\n.global _start\n_start:\n"
+       + PAINT.format(args='x20', xoff=120, lo='0xFF00', hi='0xFF00')
+       + "  ldr x5, ={target}\n  br x5\n  .ltorg\n",
     4: """.text
 .global _start
 _start:
@@ -455,7 +436,7 @@ _start:
 
     with tempfile.TemporaryDirectory() as tmp:
         for site, stage, symbols in sites:
-            source = RESET_BEFORE if (stage == 4 and args.reset_before) else SOURCES[stage].format(ticks=TIMEBASE * args.reset_delay)
+            source = RESET_BEFORE if (stage == 4 and args.reset_before) else SOURCES[stage].format(ticks=TIMEBASE * args.reset_delay, **symbols)
             code = assemble(source, CAVES[stage], symbols, Path(tmp))
             if len(code) > CAVE_SIZE:
                 raise SystemExit(f'Stage {stage} code is too large')
